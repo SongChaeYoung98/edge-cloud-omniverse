@@ -59,3 +59,11 @@ async def get_sync_status(
 ) -> ApiResponse:
     data = to_sync_status_dto(await use_cases.get_sync_status.execute())
     return ApiResponse(success=True, data=data.model_dump(by_alias=True), message="OK")
+
+
+@router.get("/upstream/capabilities", response_model=ApiResponse)
+async def get_upstream_capabilities(
+    use_cases: Annotated[OmniverseUseCases, Depends(get_omniverse_use_cases)],
+) -> ApiResponse:
+    data = await use_cases.get_upstream_capabilities.execute()
+    return ApiResponse(success=True, data=data.model_dump(by_alias=True), message="OK")

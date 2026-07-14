@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     nucleus_base_uri: str = "omniverse://nucleus"
     nucleus_publisher_mode: str = "mock"
     nucleus_local_mirror_root: str = "./runtime/nucleus-mirror"
+    usd_default_up_axis: str = "Y"
 
 
 @lru_cache

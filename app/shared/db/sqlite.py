@@ -27,7 +27,16 @@ class SqliteDatabase:
                 sync_job_id TEXT PRIMARY KEY,
                 scene_id TEXT NOT NULL,
                 requested_at TEXT NOT NULL,
-                status TEXT NOT NULL
+                status TEXT NOT NULL,
+                sync_mode TEXT NOT NULL DEFAULT 'MANUAL',
+                source_from TEXT NULL,
+                source_to TEXT NULL,
+                upstream_generated_at TEXT NULL,
+                root_location_count INTEGER NULL,
+                total_location_count INTEGER NULL,
+                artifact_local_path TEXT NULL,
+                published_nucleus_uri TEXT NULL,
+                published_version_id TEXT NULL
             )
             """
         )
@@ -41,4 +50,21 @@ class SqliteDatabase:
             )
             """
         )
+        self._ensure_column(cursor, "scene_sync_jobs", "sync_mode", "TEXT NOT NULL DEFAULT 'MANUAL'")
+        self._ensure_column(cursor, "scene_sync_jobs", "source_from", "TEXT NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "source_to", "TEXT NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "upstream_generated_at", "TEXT NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "root_location_count", "INTEGER NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "total_location_count", "INTEGER NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "artifact_local_path", "TEXT NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "published_nucleus_uri", "TEXT NULL")
+        self._ensure_column(cursor, "scene_sync_jobs", "published_version_id", "TEXT NULL")
         connection.commit()
+
+    def _ensure_column(self, cursor: sqlite3.Cursor, table_name: str, column_name: str, column_definition: str) -> None:
+        columns = {
+            row["name"]
+            for row in cursor.execute(f"PRAGMA table_info({table_name})").fetchall()
+        }
+        if column_name not in columns:
+            cursor.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_definition}")

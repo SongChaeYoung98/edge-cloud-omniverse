@@ -132,4 +132,13 @@ class SyncStatus(CamelModel):
         )
 
 
+class UpstreamCapabilities(CamelModel):
+    edge_cloud_base_url: str
+    auth_header_name: str
+    required_upstream_endpoints: list[str]
+    supports_scene_snapshot: bool
+    supports_location_snapshot: bool
+    supports_edge_timeline: bool
+
+
 OmniverseLocationNode.model_rebuild()

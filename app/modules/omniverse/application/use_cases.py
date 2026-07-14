@@ -6,6 +6,7 @@ from app.modules.omniverse.domain.models import EdgeTimeline
 from app.modules.omniverse.domain.models import LocationSnapshot
 from app.modules.omniverse.domain.models import SceneSnapshot
 from app.modules.omniverse.domain.models import SyncStatus
+from app.modules.omniverse.domain.models import UpstreamCapabilities
 from app.shared.config.settings import Settings
 
 
@@ -49,4 +50,23 @@ class GetSyncStatusUseCase:
             edge_cloud_base_url=str(self.settings.edge_cloud_base_url),
             default_window=self.window_policy.resolve(None, None),
             upstream_health_status=upstream_health_status,
+        )
+
+
+class GetUpstreamCapabilitiesUseCase:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+
+    async def execute(self) -> UpstreamCapabilities:
+        return UpstreamCapabilities(
+            edge_cloud_base_url=str(self.settings.edge_cloud_base_url),
+            auth_header_name=self.settings.edge_cloud_api_key_header,
+            required_upstream_endpoints=[
+                "/api/v1/omniverse/scene",
+                "/api/v1/omniverse/locations/{locationId}/snapshot",
+                "/api/v1/omniverse/edges/{edgeId}/timeline",
+            ],
+            supports_scene_snapshot=True,
+            supports_location_snapshot=True,
+            supports_edge_timeline=True,
         )

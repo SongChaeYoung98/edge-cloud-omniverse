@@ -13,6 +13,9 @@ class MockNucleusConnector:
     async def publish(self, artifact: PublishArtifact) -> str:
         return f"{self.settings.nucleus_base_uri}{artifact.nucleus_target_path}"
 
+    def diagnostics(self) -> dict:
+        return {"mode": "mock", "available": True, "details": "Mock connector enabled"}
+
 
 class FilesystemMirrorNucleusConnector:
     def __init__(self, settings: Settings) -> None:
@@ -28,6 +31,13 @@ class FilesystemMirrorNucleusConnector:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
         return f"{self.settings.nucleus_base_uri}{artifact.nucleus_target_path}"
+
+    def diagnostics(self) -> dict:
+        return {
+            "mode": "filesystem",
+            "available": True,
+            "details": f"Mirroring into {self.settings.nucleus_local_mirror_root}",
+        }
 
 
 class OmniClientNucleusConnector:
@@ -51,3 +61,10 @@ class OmniClientNucleusConnector:
         if getattr(copy_result, "name", str(copy_result)) != "OK":
             raise BusinessError(f"Failed to publish to Nucleus: {copy_result}")
         return target_uri
+
+    def diagnostics(self) -> dict:
+        return {
+            "mode": "omni_client",
+            "available": True,
+            "details": "omni.client import succeeded",
+        }

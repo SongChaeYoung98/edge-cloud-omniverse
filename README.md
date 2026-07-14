@@ -94,10 +94,13 @@ Practical rule:
 - `GET /api/v1/omniverse/locations/{location_id}/snapshot`
 - `GET /api/v1/omniverse/edges/{edge_id}/timeline`
 - `GET /api/v1/omniverse/sync/status`
+- `GET /api/v1/omniverse/upstream/capabilities`
 - `POST /api/v1/scene-sync/jobs`
 - `GET /api/v1/scene-sync/jobs/{sync_job_id}`
+- `POST /api/v1/scene-sync/jobs/edge-cloud-scene`
 - `POST /api/v1/telemetry/project`
 - `POST /api/v1/nucleus/publish`
+- `GET /api/v1/nucleus/connector/status`
 - `GET /healthz`
 - `GET /docs`
 
@@ -128,8 +131,10 @@ Practical rule:
 `NUCLEUS_PUBLISHER_MODE` options:
 
 - `mock`: returns a Nucleus URI without external copy
-- `filesystem`: copies the local USD file into a mirrored local directory
+- `filesystem`: copies the local USDA/USD file into a mirrored local directory
 - `omni_client`: uses NVIDIA `omni.client` if installed
+
+Scene sync currently emits a USDA scene artifact and then publishes that artifact through the configured Nucleus connector mode.
 
 If `OMNIVERSE_API_KEY` is blank, inbound API key validation is disabled.
 

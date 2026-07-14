@@ -10,6 +10,7 @@ from app.modules.omniverse.domain.models import OmniverseLocationNode
 from app.modules.omniverse.domain.models import QueryWindow
 from app.modules.omniverse.domain.models import SceneSnapshot
 from app.modules.omniverse.domain.models import SyncStatus
+from app.modules.omniverse.domain.models import UpstreamCapabilities
 from app.modules.omniverse.presentation.http.dependencies import get_omniverse_use_cases
 from app.modules.omniverse.presentation.http.mappers import to_scene_snapshot_dto
 from app.shared.config.settings import get_settings
@@ -47,12 +48,29 @@ class StubSyncUseCase:
         )
 
 
+class StubCapabilitiesUseCase:
+    async def execute(self):
+        return UpstreamCapabilities(
+            edge_cloud_base_url="http://localhost:8080",
+            auth_header_name="X-EdgeCloud-Api-Key",
+            required_upstream_endpoints=[
+                "/api/v1/omniverse/scene",
+                "/api/v1/omniverse/locations/{locationId}/snapshot",
+                "/api/v1/omniverse/edges/{edgeId}/timeline",
+            ],
+            supports_scene_snapshot=True,
+            supports_location_snapshot=True,
+            supports_edge_timeline=True,
+        )
+
+
 class StubUseCases:
     def __init__(self):
         self.get_scene_snapshot = StubSceneUseCase()
         self.get_location_snapshot = StubLocationUseCase()
         self.get_edge_timeline = StubTimelineUseCase()
         self.get_sync_status = StubSyncUseCase()
+        self.get_upstream_capabilities = StubCapabilitiesUseCase()
 
 
 def override_use_cases():
@@ -85,6 +103,20 @@ def test_sync_status_endpoint_returns_upstream_state():
     assert response.status_code == 200
     assert response.json()["data"]["status"] == "UP"
     assert response.json()["data"]["upstreamHealthStatus"] == "UP"
+
+    app.dependency_overrides.clear()
+
+
+def test_upstream_capabilities_endpoint_reports_edge_cloud_contract():
+    app.dependency_overrides[get_omniverse_use_cases] = override_use_cases
+    client = TestClient(app)
+
+    response = client.get("/api/v1/omniverse/upstream/capabilities")
+
+    assert response.status_code == 200
+    assert response.json()["data"]["authHeaderName"] == "X-EdgeCloud-Api-Key"
+    assert response.json()["data"]["supportsSceneSnapshot"] is True
+    assert "/api/v1/omniverse/edges/{edgeId}/timeline" in response.json()["data"]["requiredUpstreamEndpoints"]
 
     app.dependency_overrides.clear()
 

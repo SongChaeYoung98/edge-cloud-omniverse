@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from app.modules.nucleus_publish.application.use_cases_diagnostics import GetNucleusConnectorStatusUseCase
 from app.modules.nucleus_publish.application.use_cases import PublishToNucleusUseCase
 from app.modules.nucleus_publish.domain.policies import IncrementalVersionPolicy
 from app.modules.nucleus_publish.infrastructure.connectors import FilesystemMirrorNucleusConnector
@@ -35,3 +36,7 @@ def get_publish_to_nucleus_use_case() -> PublishToNucleusUseCase:
             connector=get_nucleus_connector(),
         )
     )
+
+
+def get_nucleus_connector_status_use_case() -> GetNucleusConnectorStatusUseCase:
+    return GetNucleusConnectorStatusUseCase(get_nucleus_connector())

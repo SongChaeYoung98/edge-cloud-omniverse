@@ -21,3 +21,9 @@ class PublishResultDto(CamelDto):
     version_id: str
     nucleus_uri: str
     published_at: datetime
+
+
+class NucleusConnectorStatusDto(CamelDto):
+    mode: str
+    available: bool
+    details: str
